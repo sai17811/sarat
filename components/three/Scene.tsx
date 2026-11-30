@@ -22,7 +22,7 @@ export function Scene() {
       <Seats />
       <Screen />
       <Beam />
-      <Dust />
+      {tier === 'high' && <Dust />}
       {tier === 'high' && <AtmosRings />}
       <Effects />
       <ShadowBake />
@@ -53,9 +53,11 @@ function ShadowBake() {
 /** Tell the UI the hall is on screen (fades the canvas in, hides the leader). */
 function ReadySignal() {
   const done = useRef(false);
+  const invalidate = useThree(s => s.invalidate);
   const n = useRef(0);
   useFrame(() => {
     if (done.current) return;
+    invalidate();
     if (++n.current > 2) {
       done.current = true;
       useStore.getState().setReady();

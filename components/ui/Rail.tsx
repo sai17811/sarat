@@ -16,7 +16,7 @@ export function Rail() {
   }, []);
 
   useEffect(() => {
-    let raf = 0;
+
     let lastIdx = -1;
     let lastTc = '';
     const tick = () => {
@@ -28,10 +28,11 @@ export function Rail() {
       const secs = scrollState.progress * 9120; // a 2h32m reel
       const text = pad(Math.floor(secs / 3600)) + ':' + pad(Math.floor(secs / 60) % 60) + ':' + pad(Math.floor(secs) % 60) + ':' + pad(Math.floor((secs % 1) * 24));
       if (text !== lastTc && tc.current) { tc.current.textContent = text; lastTc = text; }
-      raf = requestAnimationFrame(tick);
+
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    tick();
+    window.addEventListener('scroll', tick, { passive: true });
+    return () => window.removeEventListener('scroll', tick);
   }, [labels.length]);
 
   const go = (i: number) => {

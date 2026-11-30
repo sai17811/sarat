@@ -54,7 +54,7 @@ export const useStore = create<State & Actions>()((set, get) => ({
   ready: false,
   glFailed: false,
   tier: 'high',
-  lite: false,
+  lite: true,
 
   open: () => set({ booking: true, view: -1, paid: false }),
   close: () => set({ booking: false, view: -1, hover: -1 }),
@@ -92,9 +92,9 @@ export const useStore = create<State & Actions>()((set, get) => ({
 
   setEv: (patch) => set({ ev: { ...get().ev, ...patch } }),
   setReady: () => set({ ready: true }),
-  setGlFailed: () => set({ glFailed: true, ready: true }),
+  setGlFailed: () => set({ glFailed: true, lite: true, ready: false, view: -1 }),
   setTier: (tier) => set({ tier }),
   // Lite mode counts as ready so the curtain opens straight onto the poster.
   setLite: () => set({ lite: true, ready: true }),
-  enter3d: () => set({ lite: false, tier: 'low' }),
+  enter3d: () => set({ lite: false, ready: false, tier: window.innerWidth < 900 || (navigator.hardwareConcurrency ?? 4) <= 4 ? 'low' : 'high' }),
 }));

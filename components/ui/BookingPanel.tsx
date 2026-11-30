@@ -47,8 +47,11 @@ export function BookingPanel() {
   const st = useStore(useShallow((s) => ({ booking: s.booking, view: s.view, selected: s.selected, paid: s.paid })));
   const actions = useStore(useShallow((s) => ({ close: s.close, toggleView: s.toggleView, best: s.best, pay: s.pay, finish: s.finish })));
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const has3d = useStore((s) => !s.lite && !s.glFailed);
+  const has3d = useStore((s) => s.ready && !s.glFailed);
 
+  const canLoad = useStore(s => s.lite && !s.glFailed);
+  const loading = useStore(s => !s.lite && !s.ready && !s.glFailed);
+  const failed = useStore(s => s.glFailed);
   const chosen = st.selected.map((i) => SEATS[i]);
   const total = chosen.reduce((a, s) => a + seatPrice(s), 0);
   const ids = chosen.map((s) => s.id).join(', ');
@@ -64,6 +67,8 @@ export function BookingPanel() {
   const hint = st.view >= 0
     ? 'Your view from ' + SEATS[st.view].id
     : st.selected.length >= MAX_SEATS ? `Max ${MAX_SEATS} seats per booking` : 'Tap seats in the hall or on the map';
+
+  if (!st.booking) return null;
 
   return (
     <aside id="book" aria-label="Seat booking" aria-hidden={!st.booking} inert={!st.booking}>
@@ -92,6 +97,9 @@ export function BookingPanel() {
             </div>
             <div className="acts">
               <button className="tk ghost" type="button" style={{ background: '#fff6e2' }} onClick={actions.best}>Best two seats for me</button>
+              {loading && <span role="status">Opening 3D. You can keep choosing seats.</span>}
+              {failed && <span role="status">3D unavailable. Continue with the seat map.</span>}
+              {canLoad && <button type="button" className="tk dark" onClick={() => useStore.getState().enter3d()}>Load 3D seat preview</button>}
               {has3d && (
                 <button className="tk dark" type="button" disabled={!chosen.length} onClick={actions.toggleView}>
                   {st.view >= 0 ? 'Back to the seat map' : 'View from my seat'}
