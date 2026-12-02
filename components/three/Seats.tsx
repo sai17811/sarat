@@ -2,32 +2,40 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { BufferGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, Object3D, TorusGeometry } from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { BufferGeometry, Float32BufferAttribute, Color, InstancedMesh, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, Object3D, TorusGeometry } from 'three';
+import { useGLTF } from '@react-three/drei';
+import { Mesh, type Object3D as SceneObject } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rowY, rowZ } from '@/lib/hall';
 import { SEATS, MAX_SEATS, type Seat } from '@/lib/seats';
 import { useStore } from '@/lib/store';
 import { getTextures } from './textures';
 
-/** Cushion, tilted back, two armrests (+ footrest on recliners), merged into one geometry. */
-function seatGeometry(rec: boolean) {
-  const w = rec ? 1.2 : 0.74;
+/** Bake the authoring transforms once, then share the module across every row. */
+function seatGeometry(root: SceneObject) {
+  root.updateMatrixWorld(true);
   const parts: BufferGeometry[] = [];
-  const add = (g: RoundedBoxGeometry, x: number, y: number, z: number, rx = 0) => {
-    if (rx) g.rotateX(rx);
-    g.translate(x, y, z);
-    parts.push(g);
-  };
-  add(new RoundedBoxGeometry(w, 0.22, rec ? 0.86 : 0.62, 3, 0.08), 0, 0.42, rec ? -0.08 : -0.02);
-  add(new RoundedBoxGeometry(w, rec ? 0.98 : 0.8, 0.16, 3, 0.07), 0, rec ? 0.98 : 0.9, rec ? 0.42 : 0.34, rec ? 0.3 : 0.12);
-  const aw = rec ? 0.16 : 0.08;
-  for (const sx of [-1, 1]) {
-    add(new RoundedBoxGeometry(aw, 0.12, rec ? 0.9 : 0.66, 2, 0.04), sx * (w / 2 + aw / 2 + 0.01), 0.66, rec ? 0 : 0.04);
-    add(new RoundedBoxGeometry(aw * 0.7, 0.56, 0.5, 2, 0.03), sx * (w / 2 + aw / 2 + 0.01), 0.3, 0.06);
-  }
-  if (rec) add(new RoundedBoxGeometry(w * 0.92, 0.12, 0.5, 2, 0.05), 0, 0.34, -0.66, -0.35);
-  return mergeGeometries(parts);
+  root.traverse(obj => {
+    if (!(obj instanceof Mesh)) return;
+    const geometry = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone();
+    // Meshopt quantization can store coordinates as normalized integers. Expand
+    // these before baking node transforms to avoid clamping translated vertices.
+    for (const name of ['position', 'normal']) {
+      const attribute = geometry.getAttribute(name);
+      if (!attribute.normalized) continue;
+      const values = new Float32Array(attribute.count * 3);
+      for (let i = 0; i < attribute.count; i++) {
+        values.set([attribute.getX(i), attribute.getY(i), attribute.getZ(i)], i * 3);
+      }
+      geometry.setAttribute(name, new Float32BufferAttribute(values, 3));
+    }
+    geometry.applyMatrix4(obj.matrixWorld);
+    geometry.rotateY(Math.PI);
+    parts.push(geometry);
+  });
+  const merged = mergeGeometries(parts);
+  parts.forEach(part => part.dispose());
+  return merged;
 }
 
 const C = {
@@ -44,17 +52,20 @@ const noRaycast = () => {};
  * unless the booking view is open, so scrolling costs nothing for picking.
  */
 export function Seats() {
+  const tier = useStore(s => s.tier);
+  const lod = tier === 'low' ? '-low' : '';
+  const [classic, club] = useGLTF([`/models/v1/stalls${lod}.glb`, `/models/v1/club${lod}.glb`]);
   const groups = useMemo(() => {
     const tx = getTextures();
     return [false, true].map((rec) => ({
       rec,
       list: SEATS.filter((s) => s.rec === rec),
-      geometry: seatGeometry(rec),
+      geometry: seatGeometry(rec ? club.scene : classic.scene),
       material: rec
         ? new MeshPhysicalMaterial({ map: tx.leather, bumpMap: tx.leather, bumpScale: 0.6, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5 })
         : new MeshPhysicalMaterial({ map: tx.fabric, bumpMap: tx.fabric, bumpScale: 0.8, roughness: 0.82, sheen: 1, sheenRoughness: 0.45, sheenColor: new Color(0xff8a96) }),
     }));
-  }, []);
+  }, [classic, club]);
   const refs = [useRef<InstancedMesh>(null), useRef<InstancedMesh>(null)];
   const markers = useRef<InstancedMesh>(null);
   const markerGeo = useMemo(() => new TorusGeometry(0.24, 0.035, 8, 40), []);

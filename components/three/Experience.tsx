@@ -6,6 +6,7 @@ import { PerformanceMonitor } from '@react-three/drei';
 import { PCFShadowMap } from 'three';
 import { useStore } from '@/lib/store';
 import { Scene } from './Scene';
+import { releaseTextures } from './textures';
 
 function usePageVisible() {
   const [visible, setVisible] = useState(true);
@@ -77,17 +78,27 @@ export default function Experience() {
   const booking = useStore((s) => s.booking);
   const setTier = useStore((s) => s.setTier);
   const tier = useStore((s) => s.tier);
-  // Booking needs crisp pointer feedback, so it always gets full frame rate.
-  // Idle visitors only see ambient motion (dust, screen glow), so drop to
-  // 15fps until they scroll, touch or move: big GPU and battery savings.
-  const idle = useIdle();
-  const throttle = (tier === 'low' || idle) && !booking;
-  const fps = idle ? 15 : 30;
+  const [configured, setConfigured] = useState(false);
+  const inactive = useIdle();
+  const idle = inactive && ready;
+  useEffect(() => () => releaseTextures(), []);
+  const throttle = tier === 'low' || idle;
+  const fps = 30;
   const [maxDpr] = useState(() => Math.min(window.devicePixelRatio || 1, window.innerWidth < 820 ? 1 : 1.75));
   const [dpr, setDpr] = useState(() => Math.min(maxDpr, 1.5));
 
   return (
     <Canvas
+      onCreated={({ gl }) => {
+        const context = gl.getContext();
+        const info = context.getExtension('WEBGL_debug_renderer_info');
+        if (info && /swiftshader|llvmpipe|software/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+          setTier('low');
+          setDpr(0.65);
+        }
+        setConfigured(true);
+        gl.domElement.addEventListener('webglcontextlost', () => useStore.getState().setGlFailed(), { once: true });
+      }}
       className={'gl' + (ready ? ' on' : '') + (booking ? ' interactive' : '')}
       // Stop rendering entirely when the tab is hidden.
       frameloop={!visible ? 'never' : throttle ? 'demand' : 'always'}
@@ -115,9 +126,9 @@ export default function Experience() {
           setTier('low');
         }}
       />}
-      {visible && throttle && <ThrottledFrames fps={fps} />}
+      {visible && !idle && throttle && <ThrottledFrames fps={fps} />}
       <Suspense fallback={null}>
-        <Scene />
+        {configured && <Scene />}
       </Suspense>
     </Canvas>
   );

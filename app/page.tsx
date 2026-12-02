@@ -17,9 +17,15 @@ import { Tooltip } from '@/components/ui/Tooltip';
 export default function Home() {
   return (
     <>
-      <Curtain />
+      <div className="cinema-stage" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 759px)" srcSet="/cinema/v1/hall-mobile.webp" />
+          <img src="/cinema/v1/hall.webp" fetchPriority="high" alt="" width="1440" height="900" />
+        </picture>
+        <Curtain />
+      </div>
       <ExperienceLoader />
-      <Enter3D />
+
       <Tooltip />
       <Rail />
       <Header />
@@ -27,16 +33,17 @@ export default function Home() {
 
       <main>
         <section className="reel hero" id="r1" data-reel="Opening">
-          <div className="ghost-te" aria-hidden="true">సారథి</div>
+
           <div>
-            <p className="slate mono fx">Reel 01 · Prasaditya Mall, AVA Road</p>
+            <p className="slate mono fx">Prasaditya Mall · Rajahmundry</p>
             <h1><span><i>Sarathi</i></span><span><i>Cinemas</i></span></h1>
             <div className="sub mono fx"><span>6 screens</span><span>1,428 seats</span><span>Barco laser</span><span>Dolby Atmos</span></div>
-            <p className="fx">From the family that opened Hyderabad&apos;s first film studio. Scroll to walk into the hall, or pick your seat in 3D.</p>
+            <p className="fx">From Sri Sarathi Studios to the banks of the Godavari.</p>
             <div className="ctas fx">
               <BookButton className="tk" flat="Choose your seat">Choose your seat in 3D</BookButton>
-              <a className="link" href="#r2">Enter the hall ↓</a>
+              <Enter3D />
             </div>
+            <small className="concept-credit">Architectural visualisation · Concept auditorium</small>
           </div>
         </section>
 
@@ -104,10 +111,9 @@ export default function Home() {
         <section className="reel r" id="r7" data-reel="Visit">
           <Ticket reel="Reel 07 · Plan your visit" tag="The end">
             <h2>See you at the movies</h2>
-            <div className="sheet" aria-label="Photo slots">
-              <figure><figcaption>Lobby photo<br />goes here</figcaption></figure>
-              <figure><figcaption>Screen photo<br />goes here</figcaption></figure>
-              <figure><figcaption>Recliner photo<br />goes here</figcaption></figure>
+            <div className="contact-sheet">
+              <figure><img src="/cinema/v1/hall-mobile.webp" alt="View across fabric seats and the illuminated aisle" loading="lazy" /><figcaption>Auditorium concept</figcaption></figure>
+              <figure><img src="/cinema/v1/club.webp" alt="Saddle leather recliner upholstery" loading="lazy" /><figcaption>Recliner detail · concept</figcaption></figure>
             </div>
             <div className="facts">
               <span><b>Prasaditya Mall</b>, Survey # 201/1/1A, AVA Road, Rajahmundry, AP 533107</span>
