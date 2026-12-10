@@ -58,10 +58,34 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
   const titlePlate=new T.CanvasTexture(slate);
   titlePlate.colorSpace=T.SRGBColorSpace;titlePlate.flipY=false;
   const matte=new T.MeshBasicMaterial({ map:titlePlate, color:0xffffff, side:T.DoubleSide, toneMapped:false });
+  const poster=document.createElement('canvas');poster.width=1920;poster.height=768;
+  const posterPlate=new T.CanvasTexture(poster);
+  posterPlate.colorSpace=T.SRGBColorSpace;posterPlate.flipY=false;
+  let posterAvailable=false, posterFailed=false, posterDone=false, posterTime=0, posterFrame:number|undefined;
+  const art=new Image();
+  art.onload=()=>{
+    if(disposed)return;
+    const ctx=poster.getContext('2d');
+    if(!ctx){posterFailed=true;frame();return;}
+    const w=poster.height*art.naturalWidth/art.naturalHeight;
+    ctx.fillStyle='#030705';ctx.fillRect(0,0,poster.width,poster.height);
+    ctx.drawImage(art,(poster.width-w)/2,0,w,poster.height);
+    const shade=ctx.createLinearGradient(0,0,670,0);
+    shade.addColorStop(0,'#030705');shade.addColorStop(.58,'rgba(3,7,5,.8)');shade.addColorStop(1,'rgba(3,7,5,0)');
+    ctx.fillStyle=shade;ctx.fillRect(0,0,670,poster.height);
+    ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#e5f4e9';
+    ctx.font='600 49px system-ui, sans-serif';
+    if('letterSpacing' in ctx)ctx.letterSpacing='6px';
+    ctx.fillText('COMING SOON',100,391);
+    ctx.fillStyle='#8cbca0';ctx.fillRect(101,347,60,3);
+    posterPlate.needsUpdate=true;posterAvailable=true;frame();
+  };
+  art.onerror=()=>{posterFailed=true;frame();};
+  art.src='/cinema/coming-soon-private.jpg';
   function projectorMedia(showFilm:boolean){
-    const texture=showFilm?movie:titlePlate;
+    const texture=showFilm?movie:posterAvailable&&!posterDone&&posterFrame!==undefined?posterPlate:titlePlate;
     if(matte.map!==texture){matte.map=texture;matte.needsUpdate=true;}
-    host.dataset.projection=showFilm?'film':'title';
+    host.dataset.projection=showFilm?'film':texture===posterPlate?'poster':'title';
     frame();
   }
   let loops=0, lastVideoTime=0;
@@ -317,7 +341,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
   size.observe(host);
   const visibility=new IntersectionObserver(([e])=>{
     visible=e.isIntersecting && e.intersectionRatio>=.13;
-    if(!visible) video.pause();
+    if(!visible) {posterFrame=undefined;video.pause();}
     else if(ready) {ensureFilm();frame();}
   },{threshold:[0,.13]});
   visibility.observe(host);
@@ -357,11 +381,27 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
       applyCurtains(elapsed);palaceLighting((elapsed-1.7)/4);projector.intensity=T.MathUtils.smoothstep(elapsed,1.1,3.6)*102;
       if(elapsed>=5.75) opening=false;
     }
+    if(!opening&&!posterDone){
+      if(posterFailed){
+        posterDone=true;ensureFilm();
+      }else if(posterAvailable){
+        if(posterFrame===undefined){
+          posterFrame=now;projectorMedia(false);
+          if(!reduce)video.preload='auto';
+        }else{
+          posterTime+=now-posterFrame;
+          posterFrame=now;
+          if(posterTime>=3000){
+            posterDone=true;projectorMedia(false);ensureFilm();
+          }
+        }
+      }
+    }
     draw();
-    if(opening||!video.paused||Math.abs(camera.fov-targetFov)>.02||camera.position.distanceToSquared(position)>.00001||1-Math.abs(camera.quaternion.dot(cameraTarget))>.00001)frame();
+    if(opening||(!posterDone&&posterAvailable)||!video.paused||Math.abs(camera.fov-targetFov)>.02||camera.position.distanceToSquared(position)>.00001||1-Math.abs(camera.quaternion.dot(cameraTarget))>.00001)frame();
   }
   function ensureFilm(){
-    if(!ready||disposed||!visible||document.hidden||reduce||!video.paused)return;
+    if(!ready||disposed||!visible||document.hidden||reduce||!posterDone||!video.paused)return;
     filmRequested=true;
     video.play().catch(()=>{projectorMedia(false);events.status('paused');});
   }
@@ -369,6 +409,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     if(!ready) return;
     for(const a of actions){a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.play();} applyCurtains(0);
     started=performance.now();last=started;elapsed=0;
+    video.pause();posterDone=false;posterTime=0;posterFrame=undefined;
     filmRequested=true;opening=true;
     projectorMedia(false);
     video.currentTime=0;lastVideoTime=0;
@@ -387,7 +428,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     host.dataset.filmLoops=String(loops);host.dataset.filmTime=t.toFixed(1);
     events.time(t);
   });
-  const onVisibility=()=>{if(document.hidden)video.pause();else{ensureFilm();frame();}};
+  const onVisibility=()=>{if(document.hidden){posterFrame=undefined;video.pause();}else{ensureFilm();frame();}};
   document.addEventListener('visibilitychange',onVisibility);
   const pointerStart=(e:PointerEvent)=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -460,7 +501,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     ready=true;position.copy(start);camera.position.copy(position);camera.lookAt(center);
     draw();
     events.ready({triangles:renderer.info.render.triangles,draws:renderer.info.render.calls});
-    if(mode==='booking'||document.body.dataset.hallPhase==='chapters'){applyCurtains(5.75);palaceLighting(1);projector.intensity=38;projectorMedia(false);openingActive=false;ensureFilm();}else playFromStart();
+    if(mode==='booking'||document.body.dataset.hallPhase==='chapters'){applyCurtains(5.75);palaceLighting(1);projector.intensity=38;projectorMedia(false);openingActive=false;frame();}else playFromStart();
   }).catch((err)=>{host.dataset.loadError=String(err);console.error("Sarathi model load",err);events.error();});
   return {
     reframe,
@@ -487,14 +528,14 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     },
     seatMapView: ()=>{mapCamera=true;lookOffset.set(0,0,0);previousJourney=-1;yaw=.12;pitch=0;position.set(-4.8,7.6,13.4);baseFov=55;frame();},
     replay: playFromStart,
-    mute: (muted:boolean)=>{video.muted=muted;if(!muted&&video.paused&&filmRequested)video.play().catch(()=>events.status('paused'));frame();},
-    toggle: ()=>{if(video.ended)playFromStart();else if(video.paused){video.play().catch(()=>events.status('paused'));frame();}else video.pause();},
+    mute: (muted:boolean)=>{video.muted=muted;if(!muted&&video.paused&&filmRequested&&posterDone)video.play().catch(()=>events.status('paused'));frame();},
+    toggle: ()=>{if(!posterDone)return;if(video.ended)playFromStart();else if(video.paused){video.play().catch(()=>events.status('paused'));frame();}else video.pause();},
     dispose: ()=>{
       disposed=true;cancelAnimationFrame(anim);video.pause();video.removeAttribute('src');video.load();
       size.disconnect();visibility.disconnect();document.removeEventListener('visibilitychange',onVisibility);
       mixer?.stopAllAction();
       for(const group of [model,palaceLayer])group?.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});
-      beamGeometry.dispose();ringGeometry.dispose();poolGeometry.dispose();ringMaterial.dispose();beamMaterial.dispose();poolMaterial.dispose();audience.dispose();matte.dispose();movie.dispose();titlePlate.dispose();markerGeo.dispose();markerMat.dispose();renderer.dispose();canvas.remove();
+      beamGeometry.dispose();ringGeometry.dispose();poolGeometry.dispose();ringMaterial.dispose();beamMaterial.dispose();poolMaterial.dispose();audience.dispose();matte.dispose();movie.dispose();titlePlate.dispose();posterPlate.dispose();markerGeo.dispose();markerMat.dispose();renderer.dispose();canvas.remove();
     },
   };
 }
