@@ -97,7 +97,7 @@ export function BookingPanel() {
                   {st.view >= 0 ? 'Back to the seat map' : 'View from my seat'}
                 </button>
               )}
-              <button className="tk" type="button" disabled={!chosen.length} onClick={actions.pay}>Continue to pay</button>
+              <button className="tk" type="button" disabled={!chosen.length} onClick={actions.pay}>Complete demo booking</button>
             </div>
           </div>
         ) : (

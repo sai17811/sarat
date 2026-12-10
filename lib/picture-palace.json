@@ -1,0 +1,16 @@
+{
+  "base": {
+    "Near-black wool acoustic fabric": ["#282635", 0.92],
+    "Charcoal painted ceiling": ["#202028", 0.94],
+    "Graphite patterned wool carpet": ["#342832", 0.97],
+    "Inset walnut slats": ["#52332c", 0.58],
+    "Warm smoked timber": ["#4c302c", 0.61],
+    "Brushed champagne bronze": ["#b18959", 0.34],
+    "Satin black stage": ["#17151d", 0.72],
+    "Oxblood semi-aniline leather": ["#763239", 0.56],
+    "Oxblood headrest leather": ["#8b4249", 0.59],
+    "Oxblood side bolsters": ["#57252c", 0.66]
+  },
+  "curtain": ["#641e2f", 0.84],
+  "rearMultiplier": "#b6a1ac"
+}

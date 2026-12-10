@@ -19,8 +19,8 @@ export function EventsForm() {
   if (sent) {
     return (
       <div className="ok" role="status" style={{ display: 'block' }}>
-        <h3>Enquiry received</h3>
-        <p>The events team would call back to plan the screen, timing and snacks. Prototype: nothing was sent.</p>
+        <h3>Demo enquiry complete</h3>
+        <p>Nothing was sent. On the live site, the cinema team would call back to plan your screening.</p>
       </div>
     );
   }

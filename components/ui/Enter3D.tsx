@@ -22,7 +22,7 @@ export function Enter3D() {
   };
 
   return (
-    <button className="enter3d mono" type="button" onClick={enter} aria-label="Load the 3D cinema hall">
+    <button className="enter3d is-inline mono" type="button" onClick={enter} aria-label="Load the 3D cinema hall">
       <span className="dot" aria-hidden="true" />
       Tap to enter 3D
       <small>~ uses more data &amp; battery</small>

@@ -7,6 +7,7 @@ type EventDraft = { name: string; occ: string };
 
 type State = {
   booking: boolean;
+  bookingIntent: 'standard' | 'recliner';
   view: number; // seat index whose point-of-view is shown, -1 = overview
   hover: number;
   hoverX: number;
@@ -44,6 +45,7 @@ type Actions = {
  */
 export const useStore = create<State & Actions>()((set, get) => ({
   booking: false,
+  bookingIntent: 'standard',
   view: -1,
   hover: -1,
   hoverX: 0,
@@ -54,9 +56,9 @@ export const useStore = create<State & Actions>()((set, get) => ({
   ready: false,
   glFailed: false,
   tier: 'high',
-  lite: false,
+  lite: true,
 
-  open: () => set({ booking: true, view: -1, paid: false }),
+  open: () => set({ booking: true, bookingIntent: 'standard', view: -1, paid: false }),
   close: () => set({ booking: false, view: -1, hover: -1 }),
 
   toggle: (i) => {
@@ -86,8 +88,8 @@ export const useStore = create<State & Actions>()((set, get) => ({
     const seat = SEATS.find((s) => s.rec && !s.booked && Math.abs(s.x) < 4);
     // Without 3D there is no seat view, so just pick the recliner on the 2D map.
     const has3d = !get().lite && !get().glFailed;
-    if (seat) set({ booking: true, paid: false, selected: [seat.i], view: has3d ? seat.i : -1 });
-    else set({ booking: true });
+    if (seat) set({ booking: true, bookingIntent: 'recliner', paid: false, selected: [seat.i], view: has3d ? seat.i : -1 });
+    else set({ booking: true, bookingIntent: 'recliner' });
   },
 
   setEv: (patch) => set({ ev: { ...get().ev, ...patch } }),

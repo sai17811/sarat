@@ -111,7 +111,7 @@ main{position:relative;z-index:2;transition:opacity .5s}
 .tb .meta{color:var(--paper-mute);margin-bottom:16px}
 
 /* showtimes */
-.nowgrid{display:grid;grid-template-columns:132px 1fr;gap:22px;align-items:start}
+.nowgrid{display:grid;grid-template-columns:132px 1fr;gap:22px;align-items:flex-start}
 .poster{width:132px;aspect-ratio:2/3;border-radius:4px;display:block;box-shadow:0 10px 24px rgba(27,20,16,.35)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 14px;padding-bottom:4px}
 .tab{flex:0 0 auto;min-width:72px;min-height:54px;border:1.5px solid rgba(27,20,16,.25);border-radius:6px;background:transparent;color:var(--paper-ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -259,3 +259,238 @@ body.lite{background:
 .enter3d:active{transform:translateX(-50%) scale(.97)}
 @media (prefers-reduced-motion:no-preference){.enter3d .dot{animation:e3d 1.6s ease-in-out infinite}}
 @keyframes e3d{50%{opacity:.25}}
+
+/* Sarathi client preview: the film doesn't cover the navigation or booking. */
+body{background:#0b0908}
+.reel .tw{opacity:1;transform:none}
+.reel.r .tw,.reel.in .tw{transform:none}
+.hero.cinema-home{display:block;min-height:0;padding-top:clamp(105px,15vh,178px);padding-bottom:clamp(60px,10vh,128px);background:radial-gradient(ellipse at 81% 28%,#2e1720 0,transparent 52%)}
+.cinema-grid{margin:0 auto;display:grid;grid-template-columns:minmax(270px,.85fr) minmax(0,1.22fr);align-items:center;gap:clamp(30px,5vw,90px);max-width:1560px}
+.cinema-copy,.cinema-grid>*{min-width:0}
+.cinema-home .cinema-copy>.slate{font-size:11px;color:#f6b963;margin-bottom:18px;letter-spacing:.12em}
+.cinema-home h1{font-size:clamp(64px,8.45vw,138px);line-height:.83;letter-spacing:-.035em}
+.cinema-home h1 i{transform:none}
+.cinema-home .sub{margin:22px 0 18px;gap:8px 16px;line-height:1.4}
+.cinema-home .cinema-copy>p:not(.slate){max-width:31ch;color:#d8cbbf;font-size:clamp(15px,1.25vw,18px);line-height:1.6;margin-bottom:24px}
+.cinema-home .ctas{gap:14px}
+.cinema-home .link{display:inline-flex;align-items:center;min-height:44px}
+.opening-frame{min-width:0;margin:0;border:1px solid #61424a;border-radius:14px;overflow:hidden;background:#161113;box-shadow:0 25px 70px #0008}
+.opening-image{aspect-ratio:16/9;background:#0b0908;overflow:hidden;position:relative}
+.opening-image video{display:block;width:100%;height:100%;object-fit:contain}
+.opening-progress{display:block;width:100%;height:2px;border:0;background:#2a2023;color:#ecad59;appearance:none}
+.opening-progress::-webkit-progress-bar{background:#2a2023}
+.opening-progress::-webkit-progress-value{background:#ecad59}
+.opening-progress::-moz-progress-bar{background:#ecad59}
+.opening-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;min-height:60px}
+.opening-indicator{display:grid;grid-template-columns:7px 1fr;column-gap:9px;row-gap:4px;color:#f5d7ae;line-height:1.1;min-width:0;white-space:normal}
+.opening-indicator>span{align-self:center;width:6px;height:6px;border-radius:50%;background:#f7b460}
+.opening-indicator b{font-size:11px;font-weight:650}
+.opening-indicator small{grid-column:2;color:#bdaaac;font-size:8px;letter-spacing:.06em}
+.opening-buttons{display:flex;gap:6px;flex-shrink:0}
+.opening-button{min-height:44px;padding:0 11px;border:1px solid #755b61;border-radius:7px;background:#21181b;color:#fbebdc;cursor:pointer;font-size:9px;letter-spacing:.07em}
+.opening-button:hover,.opening-button[aria-pressed=true]{color:#ffcc84;border-color:#d1a56c}
+.cinema-end{display:block}
+.cinema-end img{display:block;width:100%;height:auto;aspect-ratio:1000/562;border-radius:5px;background:#160e15}
+.cinema-end figcaption{margin-top:8px;text-align:left;color:#6b534a}
+.cinema-end{margin:0 0 20px}
+.cinema-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:14px}
+.cinema-gallery figure{margin:0;min-width:0}
+.cinema-gallery img{display:block;aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:3px;background:#241517}
+.cinema-gallery figcaption{margin-top:6px;font-size:9px;line-height:1.4;letter-spacing:.05em;color:#644f47}
+.cinema-bottom-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cinema-bottom-actions a{color:#392a27;border-color:#725858;min-height:44px}
+.prototype-note{display:block;font-size:10px;margin:14px 0 0;color:var(--paper-mute)}
+.enter3d.is-inline{position:relative;z-index:auto;left:auto;bottom:auto;transform:none;margin-top:12px;background:#352725;color:#ffedd9}
+.enter3d.is-inline small{color:#e0c5b3}
+@media(max-width:930px){
+ .hero.cinema-home{padding-top:calc(85px + env(safe-area-inset-top));padding-bottom:58px}
+ .cinema-grid{grid-template-columns:minmax(0,1fr);gap:26px;max-width:620px}
+ .opening-frame{order:-1}
+ .cinema-home h1{font-size:clamp(51px,12vw,86px);line-height:.87}
+ .cinema-home .cinema-copy>.slate{margin-bottom:13px}
+ .cinema-home .sub{margin:15px 0 12px}
+ .cinema-home .cinema-copy>p:not(.slate){max-width:42ch;margin-bottom:18px}
+ .cinema-home .ctas{flex-direction:row;flex-wrap:wrap;align-items:center}
+ .cinema-home .ctas .tk{width:auto;min-height:48px;padding:0 20px;letter-spacing:.08em}
+ .cinema-home .ctas .link{font-size:10px;letter-spacing:.08em}
+ .reel:not(.cinema-home),.reel.r{min-height:0;padding-top:36px;padding-bottom:36px}
+ .reel:last-child{padding-bottom:72px}
+}
+@media(max-width:380px){
+ .opening-controls{padding-inline:8px}
+ .opening-button{padding-inline:8px}
+ .opening-indicator small{letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+.interactive-room{background:#0b0908}
+.interactive-room canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.interactive-room canvas:active{cursor:grabbing}
+.interactive-room:not([data-mode=ready]) canvas{visibility:hidden}
+.interactive-placeholder{position:absolute;inset:0;display:grid;place-items:end start;padding:13px;z-index:1}
+.interactive-placeholder>span,.interactive-placeholder>button{background:#170f15e8;border:1px solid #ab7768;color:#ffdec3;padding:10px 12px;border-radius:5px}
+.opening-button:disabled,.hall-view:disabled{opacity:.46;cursor:default}
+.hall-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 10px 10px;gap:6px}
+.hall-view{min-width:0;min-height:44px;border-radius:5px;border:1px solid #624b51;background:#21181b;color:#f9d7c2;font-size:9px;letter-spacing:.02em;cursor:pointer}
+.hall-view[aria-pressed=true]{color:#1c0e11;border-color:#f0b469;background:#f0b469}
+@media(max-width:400px){.hall-view{font-size:8px}.opening-buttons{gap:4px}.opening-button{font-size:8px}}
+.hero.cinema-home{padding-top:clamp(96px,12vh,135px);padding-bottom:clamp(55px,8vh,100px)}
+.cinema-grid.unified-grid{display:block;max-width:1460px}
+.unified-grid .cinema-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end;margin:0 0 26px}
+.unified-grid .cinema-copy .slate,.unified-grid .cinema-copy>.sub,.unified-grid .cinema-copy>p,.unified-grid .prototype-note{grid-column:1}
+.unified-grid .cinema-copy>.sub{margin:12px 0 0}
+.unified-grid .cinema-copy>p:not(.slate){margin:11px 0 0;max-width:42ch}
+.unified-grid .cinema-copy>.prototype-note{margin-top:6px}
+.unified-grid .cinema-copy .ctas{grid-column:2;grid-row:2 / 5;align-self:end}
+.unified-grid .cinema-copy h1{grid-column:1;font-size:clamp(43px,5.5vw,104px);display:flex;gap:.14em;flex-wrap:wrap;line-height:.89}
+.unified-grid .cinema-copy h1 span{overflow:visible}
+.cinema-booking-stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);align-items:flex-start;gap:18px}
+.booking-console{min-width:0;border-radius:13px;border:1px solid #61424a;background:#171217;padding:14px;color:#ffead6;scroll-margin-top:85px}
+.booking-console-header{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.booking-console-header .mono{font-size:8px;color:#e6b472;letter-spacing:.13em}
+.booking-console-header h2{font:italic 800 clamp(24px,2.4vw,39px)/.98 var(--serif);margin:7px 0 13px}
+.booking-console-header .opening-button{padding:0 8px;white-space:nowrap;min-height:44px}
+.booking-legend{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap;color:#d6c1b5;font-size:9px;letter-spacing:.06em}
+.booking-legend span{display:flex;align-items:center;gap:5px}
+.booking-legend span::before{content:"";width:7px;height:7px;border-radius:2px;background:#6ab08f}
+.booking-legend span:nth-child(2)::before{background:#5d5356}
+.booking-legend span:nth-child(3)::before{background:#f4b45d}
+.booking-bank{display:none;gap:6px;margin:0 0 9px}
+.booking-bank button{background:#211a21;color:#e6c9be;border:1px solid #513945;border-radius:5px;min-height:44px;padding:0 12px;font:600 10px var(--mono);flex:1;cursor:pointer}
+.booking-bank button[aria-pressed=true]{color:#20120d;background:#efb667;border-color:#efb667}
+.booking-screen-label{border-top:1px solid #acd8fc;text-align:center;color:#cbc4d4;line-height:1.8;font-size:8px;margin:0 0 7px;border-radius:70% 70% 0 0;padding-top:2px}
+.actual-seat-map{display:grid;gap:4px}
+.real-seat-row{display:grid;grid-template-columns:16px repeat(14,minmax(0,1fr));gap:3px;align-items:center}
+.real-seat-row>span{font-size:9px;letter-spacing:0;color:#debbbf}
+.real-seat{width:100%;min-width:0;min-height:25px;padding:0;border:1px solid #4d8e72;background:#243a36;color:#d7f8e8;border-radius:4px;font:550 9px var(--mono);cursor:pointer}
+.real-seat:disabled{background:#2c252c;border-color:#463c44;color:#91838a;cursor:default}
+.real-seat[aria-pressed=true]{background:#f4b45d;color:#26140c;border-color:#f4b45d}
+.booking-summary{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:12px;margin-top:12px;border-top:1px solid #503d49}
+.booking-summary>div{display:grid;gap:5px}
+.booking-summary span,.console-note{color:#ccbbb4;font-size:9px;line-height:1.4;letter-spacing:.05em}
+.booking-summary strong{color:#ffdb9e;font-size:19px;line-height:1}
+.booking-summary .tk{padding:0 13px;letter-spacing:.07em}
+.console-note{display:block;margin-top:9px}
+.booking-result{padding:18px 0;color:#ffdb9e}
+.booking-result h3{font:italic 800 37px var(--serif);margin:6px 0}
+.booking-result p{color:#e1d0c2;margin:0 0 12px}
+@media(max-width:1050px){.cinema-booking-stage{grid-template-columns:minmax(0,1fr) minmax(335px,.8fr)}}
+@media(max-width:820px){
+  .hero.cinema-home{padding-top:calc(82px + env(safe-area-inset-top))}
+  .cinema-grid.unified-grid{max-width:620px}
+  .unified-grid .cinema-copy{display:block;margin-bottom:16px}
+  .unified-grid .cinema-copy .slate{font-size:9px;margin-bottom:9px}
+  .unified-grid .cinema-copy h1{font-size:clamp(36px,11vw,58px);gap:.13em}
+  .unified-grid .cinema-copy>.sub,.unified-grid .cinema-copy>p:not(.slate),.unified-grid .cinema-copy .ctas,.unified-grid .cinema-copy>.prototype-note{display:none}
+  .cinema-booking-stage{display:flex;flex-direction:column;gap:12px}
+  .cinema-booking-stage>*{width:100%}
+  .opening-frame{order:0}
+  .booking-console{padding:13px}
+  .booking-bank{display:flex}
+  .real-seat-row{grid-template-columns:17px repeat(7,minmax(0,1fr));gap:4px}
+  .actual-seat-map[data-bank=left] [data-section=right],.actual-seat-map[data-bank=right] [data-section=left]{display:none}
+  .real-seat{min-height:34px;font-size:11px}
+}
+@media(max-width:820px) and (min-height:670px){
+ .cinema-booking-stage .opening-frame{position:sticky;top:calc(65px + env(safe-area-inset-top));z-index:3}
+ .cine-booking-stage .booking-console{position:relative}
+}
+@media(max-width:375px){
+ .unified-grid .cinema-copy h1{font-size:clamp(31px,10.5vw,42px)}
+ .booking-legend{gap:8px}
+ .hall-view{font-size:8px}
+}
+
+/* Keep the camera visible while the visitor scrolls through the booking area. */
+@media(min-width:821px) and (min-height:650px){
+ .cinema-booking-stage{min-height:575px}
+ .cinema-booking-stage .opening-frame{position:sticky;top:82px;align-self:start}
+}
+@media(max-width:820px) and (max-height:669px) and (orientation:portrait){
+ .cinema-booking-stage .opening-frame{position:sticky;top:65px;z-index:3}
+}
+@media(prefers-reduced-motion:reduce){.cinema-booking-stage .opening-frame{position:relative;top:auto}}
+
+/* Full-viewport opening, with a bounded sticky runway rather than a little card. */
+.hero.cinema-home:has(.fullscreen-stage){padding:0;background:#0b0908}
+.cinema-home:has(.fullscreen-stage) .cinema-grid.unified-grid{width:100%;max-width:none}
+.cinema-home:has(.fullscreen-stage) .cinema-copy{position:absolute;top:clamp(90px,14vh,155px);left:clamp(22px,10vw,180px);max-width:min(78%,1020px);z-index:4;display:block;text-shadow:0 2px 20px #0009;pointer-events:none;margin:0}
+.cinema-home:has(.fullscreen-stage) .cinema-copy .ctas{pointer-events:auto;margin-top:16px}
+.cinema-home:has(.fullscreen-stage) .cinema-copy h1{font-size:clamp(38px,6vw,100px)}
+.fullscreen-stage.cinema-booking-stage{display:block;min-height:0}
+.fullscreen-stage .hall-scroll-track{--tour-runway:clamp(255px,48svh,450px);position:relative;height:calc(100svh + var(--tour-runway))}
+.fullscreen-stage .opening-frame.interactive-frame{position:sticky;top:0;margin:0;width:100%;height:100svh;border:0;border-radius:0;box-shadow:none;z-index:3;isolation:isolate}
+.fullscreen-stage .interactive-room.opening-image{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.fullscreen-stage .interactive-room canvas{width:100%;height:100%}
+.fullscreen-stage .opening-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0008 0%,transparent 26%,transparent 67%,#0b0908eb 100%);z-index:1}
+.fullscreen-stage .opening-controls,.fullscreen-stage .hall-views,.fullscreen-stage .opening-progress{position:absolute;left:50%;translate:-50% 0;width:min(calc(100% - 30px),780px);z-index:2}
+.fullscreen-stage .opening-controls{bottom:calc(52px + env(safe-area-inset-bottom));padding-inline:2px}
+.fullscreen-stage .opening-progress{bottom:calc(112px + env(safe-area-inset-bottom));}
+.fullscreen-stage .hall-views{bottom:calc(8px + env(safe-area-inset-bottom));padding:0}
+.fullscreen-stage .opening-button,.fullscreen-stage .hall-view{background:#181018da}
+.fullscreen-stage .hall-view[aria-pressed=true]{background:#f0b469}
+.fullscreen-stage .interactive-placeholder{bottom:126px}
+.fullscreen-stage .booking-console{position:relative;max-width:760px;margin:clamp(28px,6vh,74px) auto 40px;width:calc(100% - 28px)}
+.fullscreen-stage[data-seat-focus=true] .opening-frame.interactive-frame{position:fixed;inset:0;height:100dvh;z-index:70}
+.return-to-seats{position:absolute;right:calc(18px + env(safe-area-inset-right));top:calc(15px + env(safe-area-inset-top));z-index:5}
+body.cinema-seat-focus{overflow:hidden}
+@media(max-width:820px){
+ .cinema-home:has(.fullscreen-stage) .cinema-copy{left:16px;right:16px;top:calc(72px + env(safe-area-inset-top));max-width:none}
+ .cinema-home:has(.fullscreen-stage) .cinema-copy h1{font-size:clamp(35px,10vw,64px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .fullscreen-stage .hall-scroll-track{height:100svh}
+}
+
+/* Keep the cinema atmosphere after the live tour without loading a second 3D scene. */
+main>.reel:not(.cinema-home){
+ position:relative;isolation:isolate;min-height:clamp(470px,68svh,760px);
+ padding-block:clamp(60px,9svh,116px);
+ background-color:#231922;
+ background-image:linear-gradient(90deg,#100b16d6 0%,#15101b86 55%,#110b18b3 100%);
+ background-size:cover;background-position:center;border-top:1px solid #7c503d58;
+}
+main>.reel:not(.cinema-home).r{background-image:linear-gradient(270deg,#1d1324db 0%,#18101f65 53%,#150d1bb3 100%)}
+.fullscreen-stage .booking-console{box-shadow:0 22px 86px #0006}
+@media(max-width:820px){
+ main>.reel:not(.cinema-home){min-height:auto;padding-block:40px;background-position:center 42%}
+}
+@media (max-height:500px) and (orientation:landscape){
+ main>.reel:not(.cinema-home){min-height:auto;padding-block:52px}
+}
+
+/* One film, seven chapters. Native scroll, with motion only on scenery. */
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.film-scroll-meter{position:fixed;top:0;left:var(--rail);right:0;height:3px;z-index:42;pointer-events:none;background:#2a1823}
+.film-scroll-meter::before{content:"";position:absolute;inset:0;background:#ffbb67;transform:scaleX(var(--film-progress,0));transform-origin:left}
+.film-scroll-meter span{display:none}
+.rail a{display:grid;place-items:center;width:40px;height:40px;position:relative;z-index:1;border-radius:4px;color:var(--fog);font:600 10px var(--mono);letter-spacing:.08em;text-decoration:none}
+.rail a:hover{color:var(--paper);background:#261b20}
+.rail a[aria-current=location]{background:var(--amber);color:var(--paper-ink)}
+main>.reel:not(.cinema-home){background:#231922;overflow:clip;--scenery-drift:clamp(9px,2.2vw,30px)}
+main>.reel:not(.cinema-home)::before{
+ content:"";position:absolute;inset:calc(-1 * var(--scenery-drift)) 0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#100b16db 0%,#15101b86 55%,#110b18b3 100%);
+}
+main>.reel:not(.cinema-home).r::before{background-image:linear-gradient(270deg,#1d1324dc 0%,#18101f6b 53%,#150d1bb3 100%)}
+.fullscreen-stage{background:linear-gradient(180deg,#0b0908 0%,#0b0908 28%,#171017b8 65%,#0e0a12d9 100%)}
+.fullscreen-stage .booking-console{margin-bottom:clamp(40px,7vh,84px)}
+.fullscreen-stage .interactive-placeholder{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.interactive-placeholder .opening-skip{padding-inline:12px;background:#181018ed}
+.opening-skip{display:inline-flex;align-items:center;text-decoration:none}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  main>.reel:not(.cinema-home)::before{animation:scene-travel linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  @keyframes scene-travel{from{transform:translateY(calc(-1 * var(--scenery-drift)))}to{transform:translateY(var(--scenery-drift))}}
+ }
+}
+@media(max-width:820px){
+ .film-scroll-meter span{display:block;position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));border:1px solid #f0b46945;border-radius:5px;padding:5px 8px;color:#ffdfba;background:#171018ed;font:600 9px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+ main>.reel:not(.cinema-home){padding-block:clamp(54px,9svh,80px);--scenery-drift:10px}
+ main>.reel:not(.cinema-home)::before{background-position:center,center}
+ .fullscreen-stage{background-size:auto,auto 55%}
+}
+@media(max-height:500px){.film-scroll-meter span{display:none}}
+body.cinema-seat-focus .film-scroll-meter{visibility:hidden}
+/* The full-screen seat view owns the header area until the visitor returns. */
+body.cinema-seat-focus .top,body.cinema-seat-focus .rail{visibility:hidden}

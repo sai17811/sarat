@@ -60,37 +60,16 @@ export function ExperienceLoader() {
   const [ok, setOk] = useState(false);
   const lite = useStore((s) => s.lite);
 
+  const wasLite = useRef(false);
   useEffect(() => {
+    if (lite) { wasLite.current = true; return; }
+    if (!wasLite.current) return;
     if (!canUseWebGL2()) {
       useStore.getState().setGlFailed();
       return;
     }
     if (isWeakDevice()) useStore.getState().setTier('low');
-
-    // Very weak devices never download the 3D chunk unless the visitor asks
-    // (or asked on an earlier visit). They get the poster backdrop instead.
-    if (isVeryWeak() && !optedIn()) {
-      useStore.getState().setLite();
-      return;
-    }
-
-    // Let hydration finish, then mount while the curtain is still closed.
-    const hasIdle = 'requestIdleCallback' in window;
-    let cancelled = false;
-    const go = () => { if (!cancelled) setOk(true); };
-    const handle = hasIdle ? window.requestIdleCallback(go, { timeout: 600 }) : window.setTimeout(go, 200);
-    return () => {
-      cancelled = true;
-      if (hasIdle) window.cancelIdleCallback(handle);
-      else window.clearTimeout(handle);
-    };
-  }, []);
-
-  // Tapped "Enter 3D": lite turns off, so mount the scene now.
-  const wasLite = useRef(false);
-  useEffect(() => {
-    if (lite) wasLite.current = true;
-    else if (wasLite.current) setOk(true);
+    setOk(true);
   }, [lite]);
 
   return ok ? <Experience /> : null;
