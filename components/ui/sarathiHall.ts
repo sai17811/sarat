@@ -40,7 +40,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
   const projector=new T.PointLight(0x7ab5ff,0,17,2);projector.position.set(0,5.6,-10.1);glScene.add(projector);
   const video=document.createElement('video');
   video.loop=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='none';
-  video.src='/cinema/sarathi-doomsday-from-10s.mp4';
+  video.src=innerWidth<930?'/cinema/sarathi-projector-mobile.mp4':'/cinema/sarathi-projector.mp4';
   const movie=new T.VideoTexture(video);movie.colorSpace=T.SRGBColorSpace;movie.flipY=false;
   // A light-up title card is the first/last projection frame and buffering fallback.
   const slate=document.createElement('canvas');
