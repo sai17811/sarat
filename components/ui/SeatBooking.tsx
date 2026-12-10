@@ -122,14 +122,17 @@ export function SeatBooking(){
             <p className="console-note">Classic A–G {money(200)} · Recliners H–I {money(350)} · Up to 6 seats</p>
             <p className="booking-notice" role="status">{notice}</p>
             </div>
+            {status!=='ready'&&<p className="booking-preview-status" role="status">
+              {status==='error'?'3D unavailable. You can still choose seats and continue.':status==='loading'?'3D is loading. You can keep choosing seats.':'3D is optional. The seat map is ready.'}
+            </p>}
             <footer className="booking-checkout">
               <div aria-live="polite"><span className="mono">{picked.length?picked.join(', '):'No seats selected'}</span><strong>{money(total)}</strong></div>
               <div className="booking-checkout-actions">
-                <button type="button" className="booking-action" disabled={!picked.length} onClick={()=>{
+                <button type="button" className="booking-action" disabled={status==='loading'||(status==='ready'&&!picked.length)} onClick={()=>{
                   const next=focused?null:picked.at(-1)??null;
                   setFocused(next);
-                  if(next&&status!=='ready')setRequested(true);
-                }}>{focused?'Back to hall':'Seat view'+(picked.length?' · '+picked.at(-1):'')}</button>
+                  if(status!=='ready')setRequested(true);
+                }}>{status==='error'?'Retry 3D':status==='idle'?'Open 3D':status==='loading'?'3D loading':focused?'Back to hall':'Seat view'+(picked.length?' · '+picked.at(-1):'')}</button>
                 <button type="button" className="tk" disabled={!picked.length} onClick={()=>setConfirmed(true)}>Continue <span aria-hidden="true">→</span></button>
               </div>
             </footer>
@@ -138,10 +141,7 @@ export function SeatBooking(){
         <section className="booking-view-panel" aria-label="Live seat preview">
           <div className="booking-view-window">
             <div className="booking-live-canvas" data-mode={status} data-camera={focused??'overview'} ref={host}/>
-            {status!=='ready'&&<div className="booking-view-overlay">
-              <p>{status==='loading'?'Preparing the live view…':status==='error'?'The 3D preview couldn’t load. You can still book below.':'See the screen at eye level before you continue.'}</p>
-              {status!=='loading'&&<button type="button" className="booking-action" onClick={()=>setRequested(true)}>{status==='error'?'Retry 3D view':'Open 3D view'}</button>}
-            </div>}
+
           </div>
         </section>
       </div>
