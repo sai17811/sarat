@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import runAdCard from './run-ad-card.module.css';
 import { BookButton, ReclinerButton } from '@/components/ui/BookButton';
 import { EventsForm } from '@/components/ui/EventsForm';
 import { Header } from '@/components/ui/Header';
@@ -37,6 +38,17 @@ export default function Home() {
             </div>
             <CinemaOpening />
           </div>
+        </section>
+
+        <section className={runAdCard.section} aria-labelledby="run-ad-card-title">
+          <article className={runAdCard.card}>
+            <div>
+              <p className={runAdCard.label}>Advertise at Sarathi · Interactive demo</p>
+              <h2 className={runAdCard.title} id="run-ad-card-title">Your ad on the big screen.</h2>
+              <p className={runAdCard.description}>Choose a clip and see how your video looks in the virtual auditorium.</p>
+            </div>
+            <Link className={`tk ${runAdCard.action}`} href="/run-ad">Run Ad <span aria-hidden="true">→</span></Link>
+          </article>
         </section>
 
         <section className="reel" id="r2" data-reel="Now showing">
