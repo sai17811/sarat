@@ -27,7 +27,7 @@ body{padding:clamp(8px,2.2vw,32px)}
 </style><meta name="robots" content="noindex, nofollow"></head>
 <body><main aria-label="Run Ad demo">
 <section id="screen-dialog" aria-labelledby="dialog-title"><div class="modal-head"><div><p class="kicker">Sarathi Cinemas · Interactive preview</p><h2 id="dialog-title">Your video on the big screen</h2></div></div>
-<div class="modal-grid"><div><div class="theatre" id="preview-theatre"><div class="stars" aria-hidden="true"></div><div class="wall left" aria-hidden="true"></div><div class="wall right" aria-hidden="true"></div><div class="stage"><div class="projection"><div class="projected-copy" id="placeholder"><svg class="screen-symbol" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="5" y="4" width="30" height="21" rx="2"/><path d="M14 30h12M20 25v5M17 10l8 4.5L17 19z"/></svg><span>Screen 01</span><strong id="screen-copy">Waiting for your video</strong></div><video id="video" muted playsinline preload="metadata" hidden aria-label="Your video on the theatre screen"></video><div class="screen-curtain" id="screen-curtain" aria-hidden="true" hidden><div class="curtain-half left"></div><div class="curtain-half right"></div><div class="curtain-pelmet"></div></div></div></div><div class="rows" aria-hidden="true"></div></div><div class="player-tools"><p class="caption"><b>Screen 01</b><span>Virtual theatre preview</span></p><button class="secondary" id="sound" type="button" hidden>Unmute</button></div></div>
+<div class="modal-grid"><div><div class="theatre" id="preview-theatre" tabindex="-1" aria-label="Theatre screen"><div class="stars" aria-hidden="true"></div><div class="wall left" aria-hidden="true"></div><div class="wall right" aria-hidden="true"></div><div class="stage"><div class="projection"><div class="projected-copy" id="placeholder"><svg class="screen-symbol" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="5" y="4" width="30" height="21" rx="2"/><path d="M14 30h12M20 25v5M17 10l8 4.5L17 19z"/></svg><span>Screen 01</span><strong id="screen-copy">Waiting for your video</strong></div><video id="video" muted playsinline preload="metadata" hidden aria-label="Your video on the theatre screen"></video><div class="screen-curtain" id="screen-curtain" aria-hidden="true" hidden><div class="curtain-half left"></div><div class="curtain-half right"></div><div class="curtain-pelmet"></div></div></div></div><div class="rows" aria-hidden="true"></div></div><div class="player-tools"><p class="caption"><b>Screen 01</b><span>Virtual theatre preview</span></p><button class="secondary" id="sound" type="button" hidden>Unmute</button></div></div>
 <section class="upload" aria-label="Prepare your ad preview">
 <div id="edit-steps">
 <div class="flow-step"><p class="kicker">01 · Upload</p><h3>Choose your video</h3>
@@ -68,7 +68,7 @@ function stamp(seconds){const tenths=Math.max(0,Math.round(seconds*10));const m=
 function secs(){return mode==="custom"?Number(custom.value):Number(mode)}
 function valid(){const length=secs();return !!url&&Number.isFinite(length)&&length>0&&length<=total+.005}
 function invalidate(){
- epoch++;clearTimeout(timer);clearTimeout(endTimer);playing=false;video.pause();video.hidden=true;placeholder.hidden=false;theatre.classList.remove("is-preview");curtain.hidden=true;curtain.classList.remove("open");show("sound",false);previewed=false;$("confirm").disabled=true;
+ epoch++;clearTimeout(timer);clearTimeout(endTimer);playing=false;video.pause();video.hidden=true;placeholder.hidden=false;theatre.classList.remove("is-preview");curtain.hidden=true;curtain.classList.remove("open");show("sound",false);$("sound").textContent="Mute";previewed=false;$("confirm").disabled=true;
 }
 function update(){
  const length=secs(),available=valid(),maxStart=available?Math.max(0,total-length):0;
@@ -110,26 +110,44 @@ function scheduleEnd(){
  clearTimeout(endTimer);
  if(playing&&!video.paused)endTimer=setTimeout(finish,Math.max(0,(endAt-video.currentTime)*1000/(video.playbackRate||1)));
 }
+async function playPreview(assigned){
+ try{
+  await video.play();
+  if(epoch!==assigned)return;
+  playing=true;previewed=true;$("confirm").disabled=false;show("sound",true);
+  $("sound").textContent=video.muted?"Unmute":"Mute";
+  msg("preview-status","Playing "+String(Number(secs().toFixed(1)))+" sec on the theatre screen.");scheduleEnd();
+ }catch(error){
+  if(epoch!==assigned)return;
+  if(error?.name==="NotAllowedError"){
+   show("sound",true);$("sound").textContent="Play with sound";
+   msg("preview-status","Your browser needs one more tap to play with sound.");
+  }else msg("preview-status","Playback couldn’t start. Tap Preview to try again.",true);
+ }
+}
 function begin(){
  if(!valid())return;
  invalidate();const assigned=epoch;const clipStart=Number(start.value);endAt=Math.min(total,clipStart+secs());video.currentTime=clipStart;
  placeholder.hidden=true;video.hidden=false;curtain.hidden=false;curtain.classList.remove("open");void curtain.offsetWidth;
+ video.muted=false;
  theatre.classList.add("is-preview");msg("preview-status","Opening the curtain…");const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ theatre.focus({preventScroll:true});
+ const bounds=theatre.getBoundingClientRect();
+ if(bounds.top<0||bounds.bottom>innerHeight)theatre.scrollIntoView({block:"start",behavior:reduced?"instant":"smooth"});
  requestAnimationFrame(()=>{if(epoch===assigned)curtain.classList.add("open")});
  timer=setTimeout(async()=>{
   if(epoch!==assigned)return;
   curtain.hidden=true;
-  try{
-   await video.play();if(epoch!==assigned){video.pause();return}
-   playing=true;previewed=true;$("confirm").disabled=false;show("sound",true);
-   msg("preview-status","Playing "+String(Number(secs().toFixed(1)))+" sec on the theatre screen.");scheduleEnd();
-  }catch{if(epoch===assigned)msg("preview-status","Playback couldn’t start. Tap Preview to try again.",true)}
+  await playPreview(assigned);
  },reduced?50:1260);
 }
 video.addEventListener("timeupdate",()=>{if(playing&&video.currentTime>=endAt-.025)finish()});
 video.addEventListener("ended",finish);video.addEventListener("ratechange",scheduleEnd);video.addEventListener("playing",scheduleEnd);
 $("preview").addEventListener("click",begin);
-$("sound").addEventListener("click",()=>{video.muted=!video.muted;$("sound").textContent=video.muted?"Unmute":"Mute"});
+$("sound").addEventListener("click",()=>{
+ if(!previewed){video.muted=false;void playPreview(epoch);return}
+ video.muted=!video.muted;$("sound").textContent=video.muted?"Unmute":"Mute";
+});
 choose.addEventListener("click",()=>input.click());input.addEventListener("change",()=>pick(input.files[0]));
 for(const name of ["dragenter","dragover"])drop.addEventListener(name,e=>{e.preventDefault();drop.dataset.over="true"});
 for(const name of ["dragleave","drop"])drop.addEventListener(name,e=>{e.preventDefault();drop.dataset.over="false"});
