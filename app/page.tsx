@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { BookButton, ReclinerButton } from '@/components/ui/BookButton';
 import { EventsForm } from '@/components/ui/EventsForm';
 import { Header } from '@/components/ui/Header';
@@ -29,6 +30,7 @@ export default function Home() {
               <p>See the screen from your seat before you book.</p>
               <div className="ctas">
                 <BookButton className="tk">Choose seats</BookButton>
+                <Link className="link" href="/run-ad">Run Ad</Link>
                 <a className="link" href="#r2">See showtimes ↓</a>
               </div>
               <span className="prototype-note mono">Demo experience</span>
