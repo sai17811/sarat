@@ -18,12 +18,12 @@ dialog{width:min(1110px,calc(100% - 36px));max-height:calc(100dvh - 36px);paddin
 .player-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}.player-tools .secondary{margin:0;min-height:44px;font-size:12px}.player-tools .caption{margin:0;flex:1}.player-tools .caption>span{display:none}
 @media(max-width:790px){.modal-grid{grid-template-columns:1fr}.flow-step .kicker{margin-top:1px}.player-tools{margin-top:8px}.player-tools .secondary{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#preview-theatre .stage,#preview-theatre .rows,#preview-theatre .wall,.curtain-half,.curtain-pelmet{transition:none!important}.success-seal,.success-seal path{animation:none!important;stroke-dashoffset:0}}
-</style></head>
-<body><header class="page"><div class="brand"><span class="mark" aria-hidden="true">S</span><span class="brand-word">SARATHI<small>CINEMAS</small></span></div><span class="top-label">Private design preview</span></header>
+</style><meta name="robots" content="noindex, nofollow"></head>
+<body><header class="page"><div class="brand"><span class="mark" aria-hidden="true">S</span><span class="brand-word">SARATHI<small>CINEMAS</small></span></div><span class="top-label">Interactive demo</span></header>
 <main><section class="hero" aria-labelledby="title"><div><p class="eyebrow">The Sarathi Screen</p><h1 id="title">Your video.<br><em>Our big screen.</em></h1><p class="intro">Choose your ad, set the clip length, and watch it from a seat in the virtual Sarathi auditorium.</p><button id="open" class="cta" type="button">Try your video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></button><p class="privacy-note">Your video never leaves this device.</p></div>
 <figure class="artwork"><div class="theatre" aria-label="Illustration of Sarathi’s virtual auditorium" role="img"><div class="stars" aria-hidden="true"></div><div class="wall left" aria-hidden="true"></div><div class="wall right" aria-hidden="true"></div><div class="stage"><div class="projection"><div class="projected-copy"><svg class="screen-symbol" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="5" y="4" width="30" height="21" rx="2"/><path d="M14 30h12M20 25v5M17 10l8 4.5L17 19z"/></svg><span>A seat in the house</span><strong>Picture Palace</strong></div></div></div><div class="rows" aria-hidden="true"></div></div>
 <figcaption class="caption"><b>01 / The auditorium</b><span>Audience view</span></figcaption></figure></section>
-<footer class="placement"><span><b>Sarathi Cinemas</b> · Rajahmundry</span><span>Standalone concept · no changes to the Doomsday section</span></footer></main>
+<footer class="placement"><span><b>Sarathi Cinemas</b> · Rajahmundry</span><span>Demo only · no ad booking</span></footer></main>
 <dialog id="screen-dialog" aria-labelledby="dialog-title"><div class="modal-head"><div><p class="kicker">Sarathi Cinemas · Interactive preview</p><h2 id="dialog-title">The virtual screen</h2></div><button id="close" type="button" class="close" aria-label="Close video preview">×</button></div>
 <div class="modal-grid"><div><div class="theatre" id="preview-theatre"><div class="stars" aria-hidden="true"></div><div class="wall left" aria-hidden="true"></div><div class="wall right" aria-hidden="true"></div><div class="stage"><div class="projection"><div class="projected-copy" id="placeholder"><svg class="screen-symbol" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="5" y="4" width="30" height="21" rx="2"/><path d="M14 30h12M20 25v5M17 10l8 4.5L17 19z"/></svg><span>Screen 01</span><strong id="screen-copy">Waiting for your video</strong></div><video id="video" muted playsinline preload="metadata" hidden aria-label="Your video on the theatre screen"></video><div class="screen-curtain" id="screen-curtain" aria-hidden="true" hidden><div class="curtain-half left"></div><div class="curtain-half right"></div><div class="curtain-pelmet"></div></div></div></div><div class="rows" aria-hidden="true"></div></div><div class="player-tools"><p class="caption"><b>Screen 01</b><span>Virtual theatre preview</span></p><button class="secondary" id="sound" type="button" hidden>Unmute</button></div></div>
 <section class="upload" aria-label="Prepare your ad preview">
@@ -44,7 +44,7 @@ dialog{width:min(1110px,calc(100% - 36px));max-height:calc(100dvh - 36px);paddin
 <div id="review" class="flow-step flow-actions" hidden><button type="button" class="cta" id="preview">Preview</button><button type="button" class="secondary" id="confirm" disabled>Confirm preview</button><p id="preview-status" class="status" role="status"></p></div>
 </div>
 <form id="phone-form" class="confirm-panel" hidden novalidate>
-<p class="kicker">03 · Confirm</p><h3>Enter your mobile number</h3><p class="text">For this prototype, you can use a sample number. Nothing will be sent or saved.</p>
+<p class="kicker">03 · Confirm</p><h3>Enter your mobile number</h3><p class="text">Use a sample number, such as 9876543210. Nothing will be sent or saved.</p>
 <label for="phone" class="control-label">Mobile number</label><div class="phone-field"><span aria-hidden="true">+91</span><input id="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="18" placeholder="10-digit mobile number" aria-describedby="phone-error"></div>
 <p id="phone-error" class="status" role="alert" data-error="true"></p><div class="flow-actions"><button type="submit" class="cta">Confirm</button><button type="button" class="secondary" id="edit-back">Back</button></div>
 </form>
@@ -52,7 +52,7 @@ dialog{width:min(1110px,calc(100% - 36px));max-height:calc(100dvh - 36px);paddin
 <svg class="success-seal" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="M21 32l7 7 15-15"/></svg>
 <p class="kicker">Preview complete</p><h3>Confirmed</h3><p class="text" role="status">You completed the demo. Your video, certificate and mobile number weren’t sent anywhere.</p><button type="button" class="secondary" id="restart">Start over</button>
 </div>
-<p class="privacy-caption">Private preview. Video and certificate never leave this device.</p>
+<p class="privacy-caption">Demo only. Video and certificate never leave this device.</p>
 </section></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -81,7 +81,7 @@ function update(){
 function release(){
  invalidate();video.onloadedmetadata=null;video.onerror=null;video.removeAttribute("src");video.load();if(url)URL.revokeObjectURL(url);url=null;total=0;input.value="";$("cert-input").value="";
  for(const id of ["certificate","timeline","review","phone-form","success"])show(id,false);
- show("edit-steps",true);msg("cert-name","");msg("phone-error","");msg("preview-status","");phone.value="";phone.removeAttribute("aria-invalid");
+ show("edit-steps",true);msg("cert-name","");msg("phone-error","");msg("preview-status","");phone.value="";phone.removeAttribute("aria-invalid");video.muted=true;$("sound").textContent="Unmute";
  $("cert-choose").textContent="Upload certificate";choose.textContent="Choose video";$("screen-copy").textContent="Waiting for your video";
 }
 function pick(file){
@@ -130,7 +130,7 @@ $("preview").addEventListener("click",begin);
 $("sound").addEventListener("click",()=>{video.muted=!video.muted;$("sound").textContent=video.muted?"Unmute":"Mute"});
 opener.addEventListener("click",()=>{if(!dialog.open){dialog.showModal();choose.focus()}});
 $("close").addEventListener("click",()=>dialog.close());
-dialog.addEventListener("close",()=>{invalidate();msg("preview-status","");opener.focus()});
+dialog.addEventListener("close",()=>{release();msg("status","");opener.focus()});
 dialog.addEventListener("click",e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 choose.addEventListener("click",()=>input.click());input.addEventListener("change",()=>pick(input.files[0]));
 for(const name of ["dragenter","dragover"])drop.addEventListener(name,e=>{e.preventDefault();drop.dataset.over="true"});
