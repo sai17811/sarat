@@ -49,12 +49,15 @@ export function SeatBooking(){
     const signal=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
     if(!signal?.saveData&&!['slow-2g','2g'].includes(signal?.effectiveType??''))setRequested(true);
   },[]);
-  const fail=useCallback(()=>{setStatus('error');setRequested(false);},[]);
+  const fail=useCallback((reason:string)=>{
+    if(host.current)host.current.dataset.previewError=reason;
+    setStatus('error');setRequested(false);
+  },[]);
   const ready=useCallback(()=>setStatus('ready'),[]);
   useEffect(()=>{
     if(!requested||status==='ready')return;
     setStatus('loading');
-    const deadline=window.setTimeout(fail,12000);
+    const deadline=window.setTimeout(()=>fail('Timed out: '+(host.current?.dataset.previewStage??'loading bundle')),12000);
     return ()=>clearTimeout(deadline);
   },[requested,status,fail]);
   useEffect(()=>{if(confirmed)confirmation.current?.focus();},[confirmed]);
