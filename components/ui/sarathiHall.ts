@@ -18,17 +18,24 @@ const FALLBACK: Record<View,[number,number,number]> = {
 };
 const FOV: Record<View,number> = {overview:47,front:64,center:56,back:48};
 
-export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"="tour") {
-  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, innerWidth<820 ? 1.12 : 1.45));
+type FiberSurface = {
+  renderer: T.WebGLRenderer;
+  scene: T.Scene;
+  camera: T.PerspectiveCamera;
+  invalidate: () => void;
+};
+
+export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"="tour", fiber?:FiberSurface) {
+  const renderer=fiber?.renderer??new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+  if(!fiber)renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, innerWidth<820 ? 1.12 : 1.45));
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.17;
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-hidden','true');
-  host.appendChild(canvas);
-  const glScene=new T.Scene();glScene.background=new T.Color('#100b10');
-  const camera=new T.PerspectiveCamera(47,1,.07,110);
+  if(!fiber)host.appendChild(canvas);
+  const glScene=fiber?.scene??new T.Scene();glScene.background=new T.Color('#100b10');
+  const camera=fiber?.camera??new T.PerspectiveCamera(47,1,.07,110);
   const center=new T.Vector3(0,4.6,-11.8);
   const target=center.clone();
   const position=new T.Vector3(...FALLBACK.overview);
@@ -335,7 +342,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
       const y=Number.parseFloat(css.getPropertyValue('--booking-camera-up'))||0;
       camera.setViewOffset(w,h,w*x,h*y,w,h);
     }
-    renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=viewFov();camera.updateProjectionMatrix();draw();frame();
+    if(!fiber)renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=viewFov();camera.updateProjectionMatrix();draw();frame();
   };
   const size=new ResizeObserver(reframe);
   size.observe(host);
@@ -356,7 +363,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     frame();
   }
   function draw() {
-    if (!disposed && ready) renderer.render(glScene,camera);
+    if (!disposed && ready) {if(fiber)fiber.invalidate();else renderer.render(glScene,camera);}
   }
   function frame() {if(!disposed && visible && !document.hidden && !anim)anim=requestAnimationFrame(tick);}
   function tick(now:number) {
@@ -461,6 +468,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     fetch('/cinema/curtain-poses.json').then(r=>r.ok?r.json() as Promise<Motion>:{}).catch(()=>({})),
     loader.loadAsync('/cinema/sarathi-picture-palace.glb').catch(()=>null),
   ]).then(([gltf,posesData,palaceKit])=>{
+    if(disposed)return;
     moviePoses=posesData;
 
     if(disposed)return;
@@ -502,7 +510,7 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
     draw();
     events.ready({triangles:renderer.info.render.triangles,draws:renderer.info.render.calls});
     if(mode==='booking'||document.body.dataset.hallPhase==='chapters'){applyCurtains(5.75);palaceLighting(1);projector.intensity=38;projectorMedia(false);openingActive=false;frame();}else playFromStart();
-  }).catch((err)=>{host.dataset.loadError=String(err);console.error("Sarathi model load",err);events.error();});
+  }).catch((err)=>{if(disposed)return;host.dataset.loadError=String(err);console.error("Sarathi model load",err);events.error();});
   return {
     reframe,
     markBookingSeats,
@@ -535,7 +543,12 @@ export function bootHall(host:HTMLElement, events:Events, mode: "tour"|"booking"
       size.disconnect();visibility.disconnect();document.removeEventListener('visibilitychange',onVisibility);
       mixer?.stopAllAction();
       for(const group of [model,palaceLayer])group?.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});
-      beamGeometry.dispose();ringGeometry.dispose();poolGeometry.dispose();ringMaterial.dispose();beamMaterial.dispose();poolMaterial.dispose();audience.dispose();matte.dispose();movie.dispose();titlePlate.dispose();posterPlate.dispose();markerGeo.dispose();markerMat.dispose();renderer.dispose();canvas.remove();
+      beamGeometry.dispose();ringGeometry.dispose();poolGeometry.dispose();ringMaterial.dispose();beamMaterial.dispose();poolMaterial.dispose();audience.dispose();matte.dispose();movie.dispose();titlePlate.dispose();posterPlate.dispose();markerGeo.dispose();markerMat.dispose();
+      canvas.removeEventListener('pointerdown',pointerStart);canvas.removeEventListener('pointermove',pointerMove);
+      canvas.removeEventListener('pointerup',pointerStop);canvas.removeEventListener('pointercancel',pointerStop);
+      canvas.removeEventListener('webglcontextlost',events.error);
+      if(fiber)glScene.clear();
+      else{renderer.dispose();canvas.remove();}
     },
   };
 }

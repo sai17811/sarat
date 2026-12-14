@@ -132,7 +132,7 @@ export default function Home() {
               <a className="link" href="https://www.google.com/maps/search/?api=1&query=Prasaditya+Mall+Rajahmundry">Directions ↗</a>
             </div>
             </div></div>
-            <div className="fine mono"><span>Promoted by Sri Sarathi Studios</span><span>Built by DrevenForge</span></div>
+            <div className="fine mono"><span>Promoted by Sri Sarathi Studios</span><span>Built by EaseU Technologies</span></div>
           </Ticket>
         </section>
       </main>

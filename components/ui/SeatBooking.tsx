@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import type { bootHall } from './sarathiHall';
+import { useCallback, useEffect, useRef, useState } from 'react';
+const BookingHall = dynamic(() => import('./BookingHall'), {ssr:false});
 import seats from '@/lib/sarathi-real-seats.json';
 import { SHOW_SLOTS } from '@/lib/booking';
 
@@ -30,7 +31,6 @@ export function SeatBooking(){
   const [confirmed,setConfirmed]=useState(false);
   const [notice,setNotice]=useState('');
   const host=useRef<HTMLDivElement>(null);
-  const api=useRef<ReturnType<typeof bootHall>|null>(null);
   const confirmation=useRef<HTMLHeadingElement>(null);
 
   function choose(id:string){
@@ -40,7 +40,7 @@ export function SeatBooking(){
     if(!already&&picked.length>=max){setNotice('Choose up to 6 seats.');return;}
     setNotice('');
     const next=already?picked.filter(x=>x!==id):[...picked,id];
-    setPicked(next);setFocused(null);
+    setPicked(next);setFocused(already ? next.at(-1)??null : id);
     const signal=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
     if(!signal?.saveData&&!['slow-2g','2g'].includes(signal?.effectiveType??'')&&status!=='error')setRequested(true);
   }
@@ -49,32 +49,14 @@ export function SeatBooking(){
     const signal=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
     if(!signal?.saveData&&!['slow-2g','2g'].includes(signal?.effectiveType??''))setRequested(true);
   },[]);
+  const fail=useCallback(()=>{setStatus('error');setRequested(false);},[]);
+  const ready=useCallback(()=>setStatus('ready'),[]);
   useEffect(()=>{
-    if(!requested)return;
-    let active=true;
+    if(!requested||status==='ready')return;
     setStatus('loading');
-    const fail=()=>{
-      if(!active)return;
-      active=false;clearTimeout(deadline);
-      api.current?.dispose();api.current=null;
-      setStatus('error');setRequested(false);
-    };
     const deadline=window.setTimeout(fail,12000);
-    void import('./sarathiHall').then(({bootHall})=>{
-      if(!active||!host.current)return;
-      api.current=bootHall(host.current,{
-        ready:()=>{if(active){clearTimeout(deadline);setStatus('ready');}},
-        error:()=>queueMicrotask(fail),select:()=>{},time:()=>{},status:()=>{},
-      },'booking');
-    }).catch(fail);
-    return ()=>{active=false;clearTimeout(deadline);api.current?.dispose();api.current=null;};
-  },[requested]);
-  useEffect(()=>{
-    if(status!=='ready')return;
-    if(focused)api.current?.seat(focused);
-    else api.current?.bookingOverview();
-  },[status,focused]);
-  useEffect(()=>{if(status==='ready')api.current?.markBookingSeats(picked,focused);},[picked,focused,status]);
+    return ()=>clearTimeout(deadline);
+  },[requested,status,fail]);
   useEffect(()=>{if(confirmed)confirmation.current?.focus();},[confirmed]);
   const total=picked.reduce((sum,id)=>sum+price(id),0);
 
@@ -140,7 +122,9 @@ export function SeatBooking(){
         </section>
         <section className="booking-view-panel" aria-label="Live seat preview">
           <div className="booking-view-window">
-            <div className="booking-live-canvas" data-mode={status} data-camera={focused??'overview'} ref={host}/>
+            <div className="booking-live-canvas" data-mode={status} data-camera={focused??'overview'} ref={host}>
+              {requested&&<BookingHall host={host} ready={ready} fail={fail} focused={focused} picked={picked}/>}
+            </div>
 
           </div>
         </section>
